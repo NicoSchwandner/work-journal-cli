@@ -43,16 +43,18 @@ jobs:
 
       - name: Release with Changesets
         id: changesets
-        uses: changesets/action@v1
+        # Needs v2 with @changesets/cli 3: the action finds what was published only
+        # through CHANGESETS_OUTPUT; without it no git tags or GitHub releases are made.
+        uses: changesets/action@v2
         with:
-          publish: pnpm exec changeset publish
-          commit: "chore: update versions"
-          title: "release"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          publish-script: pnpm exec changeset publish
+          commit-message: "chore: update versions"
+          pr-title: "release"
 
       - name: Show published packages
         if: steps.changesets.outputs.published == 'true'
+        env:
+          PUBLISHED_PACKAGES: ${{ steps.changesets.outputs.published-packages }}
         run: |
           echo "🎉 Published:"
-          echo '${{ steps.changesets.outputs.publishedPackages }}'
+          echo "$PUBLISHED_PACKAGES"
