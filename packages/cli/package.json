@@ -8,6 +8,7 @@
     "work-journal": "dist/index.js"
   },
   "scripts": {
+    "prebuild": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "build": "tsc",
     "postbuild": "node copy-templates.cjs",
     "prepare": "pnpm run build",
