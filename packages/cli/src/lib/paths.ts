@@ -1,5 +1,5 @@
 import { join, dirname } from "path";
-import { projectTemplatesDir, userTemplatesDir } from "./pathHelpers";
+import { projectTemplatesDir, userTemplatesDir } from "./pathHelpers.js";
 
 export interface ScopePaths {
   templates: string; // folder

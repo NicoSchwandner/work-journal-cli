@@ -1,10 +1,10 @@
 import { existsSync, mkdirSync, writeFileSync, appendFileSync, readFileSync } from "fs";
 import { join } from "path";
 import { spawn } from "child_process";
-import { loadTemplate } from "../lib/templateLoader";
-import { render, hasUnreplaced } from "../lib/placeholder";
-import { isFriday, isEndOfMonthFriday, isEndOfQuarterFriday, isVacationFriday, weekNum, isoDate, longDate } from "../lib/dateLogic";
-import { getConfig } from "../lib/config";
+import { loadTemplate } from "../lib/templateLoader.js";
+import { render, hasUnreplaced } from "../lib/placeholder.js";
+import { isFriday, isEndOfMonthFriday, isEndOfQuarterFriday, isVacationFriday, weekNum, isoDate, longDate } from "../lib/dateLogic.js";
+import { getConfig } from "../lib/config.js";
 
 /**
  * Determines the appropriate template to use based on date

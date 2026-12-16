@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
 import { createRequire } from "node:module";
-import { runInit } from "./commands/init";
-import { runNew } from "./commands/new";
-import { runConfigGet, runConfigSet } from "./lib/config";
-import { packageTemplatesDir } from "./lib/pathHelpers";
-import { resolveScope } from "./lib/paths";
-import { addDays } from "./lib/dateLogic";
+import { runInit } from "./commands/init.js";
+import { runNew } from "./commands/new.js";
+import { runConfigGet, runConfigSet } from "./lib/config.js";
+import { packageTemplatesDir } from "./lib/pathHelpers.js";
+import { resolveScope } from "./lib/paths.js";
+import { addDays } from "./lib/dateLogic.js";
 
 const HELP = `Usage: work-journal <command> [options]
 

@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "fs";
 import { dirname } from "path";
-import { CONFIG_SPEC } from "../commands/config";
-import { resolveScope } from "./paths";
+import { CONFIG_SPEC } from "../commands/config.js";
+import { resolveScope } from "./paths.js";
 
 type ConfigKey = keyof typeof CONFIG_SPEC;
 
