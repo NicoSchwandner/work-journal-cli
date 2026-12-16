@@ -18,11 +18,17 @@ jobs:
       passed: ${{ steps.check.outputs.passed }}
     steps:
       - id: check
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
+          if [ "$CONCLUSION" = success ]; then
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           jobs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" | jq -s '[.[].jobs[]]')
           # Only a macOS job that never got a runner (no runner, no steps) may be cancelled.
           blocking=$(jq -r '.[] | select(.conclusion != "success" and (((.name | contains("macos")) and .conclusion == "cancelled" and (.steps | length) == 0 and (.runner_name // "") == "") | not)) | "\(.name): \(.conclusion)"' <<<"$jobs")
