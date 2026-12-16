@@ -23,10 +23,13 @@ jobs:
           RUN_ID: ${{ github.event.workflow_run.id }}
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
-          blocking=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" \
-            --jq '.jobs[] | select(.conclusion != "success" and (.conclusion != "cancelled" or (.name | contains("macos") | not))) | "\(.name): \(.conclusion)"')
-          if [ -n "$blocking" ]; then
-            echo "CI jobs blocking release:"; echo "$blocking"
+          jobs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" | jq -s '[.[].jobs[]]')
+          # Only a macOS job that never got a runner (no runner, no steps) may be cancelled.
+          blocking=$(jq -r '.[] | select(.conclusion != "success" and (((.name | contains("macos")) and .conclusion == "cancelled" and (.steps | length) == 0 and (.runner_name // "") == "") | not)) | "\(.name): \(.conclusion)"' <<<"$jobs")
+          # The 4 Ubuntu and Windows entries of ci.yml's matrix; raise this when that matrix grows.
+          others_passed=$(jq '[.[] | select((.name | contains("macos") | not) and .conclusion == "success")] | length' <<<"$jobs")
+          if [ -n "$blocking" ] || [ "$others_passed" -lt 4 ]; then
+            echo "CI jobs blocking release (non-macOS passed: $others_passed of 4):"; echo "$blocking"
             echo "passed=false" >> "$GITHUB_OUTPUT"
           else
             echo "passed=true" >> "$GITHUB_OUTPUT"
