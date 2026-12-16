@@ -1,5 +1,11 @@
 # work-journal
 
+## 2.1.2
+
+### Patch Changes
+
+- e193dff: Fix work-journal init not finding the bundled templates; build with tsc instead of tsup
+
 ## 2.1.1
 
 ### Patch Changes
