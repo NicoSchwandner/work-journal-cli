@@ -31,8 +31,10 @@ jobs:
           cache-dependency-path: "**/pnpm-lock.yaml"
           registry-url: "https://registry.npmjs.org"
 
-      - name: Ensure npm >= 11.5 for trusted publishing
-        run: npm install -g npm@latest
+      # npm >= 11.5 for trusted publishing, but not 12: pnpm 10 forwards
+      # --no-git-checks to `npm publish`, and npm 12 rejects unknown flags.
+      - name: Ensure npm 11 (>= 11.5) for trusted publishing
+        run: npm install -g npm@11
 
       - run: pnpm install --frozen-lockfile
 
