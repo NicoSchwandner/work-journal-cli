@@ -7,8 +7,43 @@ on:
     types: [completed]
 
 jobs:
+  ci-gate:
+    # GitHub often cancels the macOS jobs when no runner picks them up, which
+    # fails the CI run. Release still goes ahead when every other job passed.
+    if: contains(fromJSON('["success", "failure", "cancelled"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      passed: ${{ steps.check.outputs.passed }}
+    steps:
+      - id: check
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          if [ "$CONCLUSION" = success ]; then
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          jobs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" | jq -s '[.[].jobs[]]')
+          # Only a macOS job that never got a runner (no runner, no steps) may be cancelled.
+          blocking=$(jq -r '.[] | select(.conclusion != "success" and (((.name | contains("macos")) and .conclusion == "cancelled" and (.steps | length) == 0 and (.runner_name // "") == "") | not)) | "\(.name): \(.conclusion)"' <<<"$jobs")
+          # The 4 Ubuntu and Windows entries of ci.yml's matrix; raise this when that matrix grows.
+          others_passed=$(jq '[.[] | select((.name | contains("macos") | not) and .conclusion == "success")] | length' <<<"$jobs")
+          if [ -n "$blocking" ] || [ "$others_passed" -lt 4 ]; then
+            echo "CI jobs blocking release (non-macOS passed: $others_passed of 4):"; echo "$blocking"
+            echo "passed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+          fi
+
   release:
-    if: github.event.workflow_run.conclusion == 'success'
+    needs: ci-gate
+    if: needs.ci-gate.outputs.passed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
