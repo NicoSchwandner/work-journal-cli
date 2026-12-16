@@ -4,7 +4,7 @@ globs:
 ---
 
 ### Framework
-* **Vitest** with ESM preset, coverage via `vitest run --coverage`.:contentReference[oaicite:8]{index=8}  
+* **Vitest** with ESM preset. No coverage provider is installed, to keep dev dependencies (and their alerts) down; add `@vitest/coverage-v8` locally when you need a report.  
 
 ### Coverage baseline
 * Functions in `dateLogic.ts`, `templateLoader.ts`, and `placeholder.ts` require ≥ 90 % branch coverage.  
@@ -15,7 +15,7 @@ globs:
   * Windows path (`C:\\tmp`) via Vitest’s `vi.mock('path')`.
 
 ### Test data
-* Use `mock-fs` to isolate the filesystem.  
+* Isolate the filesystem with a fresh `mkdtemp` directory per test, removed afterwards; never touch the real cwd or home.  
 * Snapshot rendered Markdown with `expect(rendered).toMatchSnapshot()`.
 
 ### CI matrix

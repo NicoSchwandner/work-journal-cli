@@ -4,7 +4,7 @@ globs:
 ---
 
 ### TypeScript compiler  
-* `tsconfig.json` must enable: `"strict": true`, `"moduleResolution": "node16"`, `"target": "es2022"`.  
+* `tsconfig.json` must enable: `"strict": true`, `"module"`/`"moduleResolution": "NodeNext"` (relative imports end in `.js`), `"target": "es2022"`.  
 * Do **not** use the `any` type except in third-party shims.
 
 ### File naming  
