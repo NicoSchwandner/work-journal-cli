@@ -7,7 +7,7 @@ alwaysApply: true
 * **Runtime** – Node >= 18 LTS (works on 20, avoids legacy APIs):contentReference[oaicite:1]{index=1}  
 * **Language** – TypeScript strict mode  
 * **Package manager** – pnpm workspaces:contentReference[oaicite:2]{index=2}  
-* **Bundler** – tsup (ESM + CJS):contentReference[oaicite:3]{index=3}  
+* **Build** – plain `tsc` (ESM, one file per module); no bundler  
 * **CLI helpers** – yargs for argument parsing:contentReference[oaicite:4]{index=4}  
 * **Date utilities** – date-fns v4+ (getISOWeek, endOfQuarter, etc.):contentReference[oaicite:5]{index=5}  
 * **Tests** – Vitest + ts-node ESM preset:contentReference[oaicite:6]{index=6}  

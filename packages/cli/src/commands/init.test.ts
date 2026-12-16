@@ -1,7 +1,7 @@
 import { describe, it, beforeEach, afterEach, expect, vi } from "vitest";
-import { existsSync, readFileSync, mkdirSync, writeFileSync } from "fs";
+import { existsSync, readFileSync, mkdirSync, writeFileSync, mkdtempSync, rmSync } from "fs";
+import { tmpdir } from "os";
 import { join } from "path";
-import mock from "mock-fs";
 import { runInit } from "./init";
 import { resolveScope } from "../lib/paths";
 
@@ -11,12 +11,18 @@ vi.mock("../lib/paths", () => ({
 }));
 
 describe("work-journal init command", () => {
-  const mockSourceTemplatesPath = "/mock/source-templates";
-  const mockDestTemplatesPath = "/mock/dest-templates";
-  const mockUserTemplatesPath = "/mock/user-templates";
+  let root: string;
+  let mockSourceTemplatesPath: string;
+  let mockDestTemplatesPath: string;
+  let mockUserTemplatesPath: string;
 
   beforeEach(() => {
     vi.resetAllMocks();
+
+    root = mkdtempSync(join(tmpdir(), "wj-init-"));
+    mockSourceTemplatesPath = join(root, "source-templates");
+    mockDestTemplatesPath = join(root, "dest-templates");
+    mockUserTemplatesPath = join(root, "user-templates");
 
     // Mock resolveScope to return our test paths
     vi.mocked(resolveScope).mockImplementation((user: boolean) => ({
@@ -24,18 +30,14 @@ describe("work-journal init command", () => {
       configFile: user ? "/mock/user-config.json" : "/mock/project-config.json",
     }));
 
-    mock({
-      [mockSourceTemplatesPath]: {
-        "daily.md": "Daily template content",
-        "weekly.md": "Weekly template content",
-        config: { "settings.json": "some settings" },
-      },
-      "/mock": {},
-    });
+    mkdirSync(join(mockSourceTemplatesPath, "config"), { recursive: true });
+    writeFileSync(join(mockSourceTemplatesPath, "daily.md"), "Daily template content");
+    writeFileSync(join(mockSourceTemplatesPath, "weekly.md"), "Weekly template content");
+    writeFileSync(join(mockSourceTemplatesPath, "config", "settings.json"), "some settings");
   });
 
   afterEach(() => {
-    mock.restore();
+    rmSync(root, { recursive: true, force: true });
     vi.resetAllMocks();
   });
 
@@ -86,7 +88,7 @@ describe("work-journal init command", () => {
   });
 
   it("should throw error if source directory does not exist", () => {
-    const nonExistentSourcePath = "/mock/non-existent-source";
+    const nonExistentSourcePath = join(root, "non-existent-source");
     expect(existsSync(nonExistentSourcePath)).toBe(false);
 
     expect(() => runInit(false, mockDestTemplatesPath, nonExistentSourcePath)).toThrowError(

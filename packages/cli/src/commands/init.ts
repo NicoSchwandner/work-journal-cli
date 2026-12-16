@@ -1,6 +1,6 @@
 import { mkdirSync, copyFileSync, readdirSync, existsSync, statSync } from "fs";
 import { join } from "path";
-import { packageTemplatesDir } from "../lib/pathHelpers";
+import { packageTemplatesDir } from "../lib/pathHelpers.js";
 
 export function runInit(force: boolean, destDir: string, sourceDir: string): void {
   if (existsSync(destDir) && !force) {

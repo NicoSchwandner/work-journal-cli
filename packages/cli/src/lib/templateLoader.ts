@@ -1,6 +1,6 @@
 import { readFileSync, existsSync } from "fs";
 import { join } from "path";
-import { projectTemplatesDir, userTemplatesDir, packageTemplatesDir } from "./pathHelpers";
+import { projectTemplatesDir, userTemplatesDir, packageTemplatesDir } from "./pathHelpers.js";
 
 // Get template source directories, filtering out nulls (e.g., if projectTemplatesDir isn't found)
 const sources = [projectTemplatesDir(), userTemplatesDir(), packageTemplatesDir()].filter(
