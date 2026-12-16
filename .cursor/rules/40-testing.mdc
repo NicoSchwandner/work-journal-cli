@@ -15,7 +15,7 @@ globs:
   * Windows path (`C:\\tmp`) via Vitest’s `vi.mock('path')`.
 
 ### Test data
-* Isolate the filesystem with a fresh `mkdtemp` directory per test, removed afterwards; never touch the real cwd or home.  
+* Keep unit tests free of file I/O where a mock does the job. A test that exercises the real filesystem (`runInit`, the built CLI) uses a fresh `mkdtemp` directory, removed afterwards; never the real cwd or home.  
 * Snapshot rendered Markdown with `expect(rendered).toMatchSnapshot()`.
 
 ### CI matrix

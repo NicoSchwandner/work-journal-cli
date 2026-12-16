@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
@@ -33,7 +33,9 @@ test("rejects unknown commands, stray arguments and options the command doesn't 
 test("init copies the bundled templates when run from the built CLI", () => {
   const cwd = mkdtempSync(path.join(tmpdir(), "wj-cli-init-"));
   try {
-    const r = spawnSync(process.execPath, [cli, "init"], { cwd, encoding: "utf8" });
+    // An own templates/ stops init's upward search from finding one in an ancestor of TMPDIR.
+    mkdirSync(path.join(cwd, "templates"));
+    const r = spawnSync(process.execPath, [cli, "init", "--force"], { cwd, encoding: "utf8" });
     expect(r.stdout + r.stderr).not.toContain("not found");
     expect(r.status).toBe(0);
     expect(existsSync(path.join(cwd, "templates", "daily_template.md"))).toBe(true);
