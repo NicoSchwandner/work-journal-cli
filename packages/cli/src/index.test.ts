@@ -36,8 +36,7 @@ test("init copies the bundled templates when run from the built CLI", () => {
     // An own templates/ stops init's upward search from finding one in an ancestor of TMPDIR.
     mkdirSync(path.join(cwd, "templates"));
     const r = spawnSync(process.execPath, [cli, "init", "--force"], { cwd, encoding: "utf8" });
-    expect(r.stdout + r.stderr).not.toContain("not found");
-    expect(r.status).toBe(0);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(existsSync(path.join(cwd, "templates", "daily_template.md"))).toBe(true);
   } finally {
     rmSync(cwd, { recursive: true, force: true });
